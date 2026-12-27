@@ -1,0 +1,21 @@
+name: app
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          for f in *.zip; do unzip -oq "$f" -d tmp; done
+          cp -r "$(dirname "$(find tmp -name index.html | head -1)")" site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - uses: actions/deploy-pages@v5
